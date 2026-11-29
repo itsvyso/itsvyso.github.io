@@ -302,6 +302,83 @@
         </article>
       `;
     }).join('');
+
+    initVideoObserver();
+  }
+
+  let videoObserver = null;
+
+  function initVideoObserver() {
+    if (videoObserver) {
+      videoObserver.disconnect();
+    }
+    const videos = document.querySelectorAll('.project-video-loop');
+    if (!videos.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      videos.forEach((v) => {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.play().catch(() => {});
+      });
+      return;
+    }
+
+    videoObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target;
+          const isModalOpen = modalBackdrop && modalBackdrop.classList.contains('is-open');
+          if (entry.isIntersecting && !isModalOpen && !document.hidden) {
+            video.muted = true;
+            video.defaultMuted = true;
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+              playPromise.catch(() => {});
+            }
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    videos.forEach((v) => {
+      v.muted = true;
+      v.defaultMuted = true;
+      videoObserver.observe(v);
+    });
+  }
+
+  function pauseAllCardVideos() {
+    document.querySelectorAll('.project-video-loop').forEach((v) => {
+      v.pause();
+    });
+  }
+
+  function resumeVisibleCardVideos() {
+    if (modalBackdrop && modalBackdrop.classList.contains('is-open')) return;
+    if (document.hidden) return;
+    initVideoObserver();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pauseAllCardVideos();
+    } else {
+      resumeVisibleCardVideos();
+    }
+  });
+
+  const instagramShowcase = document.getElementById('instagram-showcase');
+  function updateShowcaseVisibility(filter) {
+    if (!instagramShowcase) return;
+    if (filter === 'all' || filter === 'social' || filter === 'reels') {
+      instagramShowcase.style.display = '';
+    } else {
+      instagramShowcase.style.display = 'none';
+    }
   }
 
   filterButtons.forEach((btn) => {
@@ -312,6 +389,7 @@
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', String(active));
       });
+      updateShowcaseVisibility(activeFilter);
       renderProjects();
     });
   });
@@ -321,6 +399,7 @@
     if (!project || !modalBackdrop) return;
 
     lastFocusedEl = document.activeElement;
+    pauseAllCardVideos();
 
     if (modalTitle) modalTitle.textContent = project.title;
     if (modalContext) modalContext.textContent = `${project.categoryLabel} • ${project.format}`;
@@ -345,11 +424,12 @@
             ></iframe>
           </div>
         `;
-      } else if (project.videoSrc) {
+      } else if (project.modalVideoSrc || project.videoSrc) {
+        const fullVideo = project.modalVideoSrc || project.videoSrc;
         modalMedia.innerHTML = `
           <div class="modal-video-wrap">
             <video controls autoplay playsinline preload="auto" poster="${escapeHtml(project.posterSrc || '')}">
-              <source src="${escapeHtml(project.videoSrc)}" type="video/mp4" />
+              <source src="${escapeHtml(fullVideo)}" type="video/mp4" />
               Twoja przeglądarka nie obsługuje odtwarzacza HTML5 wideo.
             </video>
           </div>
@@ -387,28 +467,29 @@
     modalBackdrop.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     if (modalMedia) modalMedia.innerHTML = '';
+    resumeVisibleCardVideos();
     if (restoreFocus && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
       lastFocusedEl.focus();
     }
   }
 
-  if (projectsGrid) {
-    projectsGrid.addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-open-project]');
-      if (trigger) {
-        openProjectModal(trigger.getAttribute('data-open-project'));
-      }
-    });
-  }
+  // Obsługa kliknięć w dowolne elementy otwierające projekty (karty oraz przyciski w sekcjach case study)
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-open-project]');
+    if (trigger) {
+      openProjectModal(trigger.getAttribute('data-open-project'));
+    }
+  });
 
-  // Instagram showcase photo lightbox
+  // Instagram showcase photo lightbox (z pełną dostępnością klawiatury Enter / Space)
   document.querySelectorAll('.insta-item').forEach((item) => {
-    item.addEventListener('click', () => {
+    const handleOpenInsta = () => {
       const imgSrc = item.getAttribute('data-insta-img');
       const caption = item.getAttribute('data-insta-caption') || 'Fotografia z prowadzenia profilu gastronomicznego';
       if (!imgSrc || !modalBackdrop) return;
 
       lastFocusedEl = document.activeElement;
+      pauseAllCardVideos();
 
       if (modalTitle) modalTitle.textContent = 'Fotografia na profil Instagram';
       if (modalContext) modalContext.textContent = 'Social Media & Gastro • Autorska sesja potraw';
@@ -450,6 +531,14 @@
       modalBackdrop.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
       if (modalCloseBtn) modalCloseBtn.focus();
+    };
+
+    item.addEventListener('click', handleOpenInsta);
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleOpenInsta();
+      }
     });
   });
 
