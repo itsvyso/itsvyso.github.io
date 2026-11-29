@@ -172,7 +172,21 @@
         </div>
 
         <!-- Hero Visual Stage: Clean Architectural Studio Panel -->
-        <aside class="hero-stage" aria-label="Logo portfolio i narzędzia pracy">
+        <aside class="hero-stage hero-stage--reel" id="heroStageReel" aria-label="Logo portfolio i narzędzia pracy" title="Kliknij, aby zobaczyć realizacje">
+          <video
+            class="stage-reel-video"
+            id="heroReelVideo"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            poster="assets/media/loop_yt_longform_poster.jpg"
+            aria-hidden="true"
+          >
+            <source src="assets/media/loop_yt_longform.mp4" type="video/mp4" />
+          </video>
+          <div class="stage-reel-scrim" aria-hidden="true"></div>
           <div class="stage-glow" aria-hidden="true"></div>
 
           <div class="stage-topbar">
@@ -191,6 +205,10 @@
               width="420"
               height="396"
             />
+            <div class="stage-reel-caption" aria-hidden="true">
+              <span class="media-badge-dot"></span>
+              <span id="heroReelLabel">YouTube Long-form</span>
+            </div>
           </div>
 
           <!-- Clean 3-Column Adobe Stack Dock -->
@@ -406,7 +424,7 @@
               </p>
               <ul class="pillar-list">
                 <li>Płynne ujęcia ze stabilizacją i dbałością o światło</li>
-                <li>Przestrzenny tracking napisów 3D w After Effects</li>
+                <li>Montaż na najwyższym poziomie i dopracowane animacje</li>
                 <li>Spójna kolorystyka i muzyka podkreślająca standard</li>
               </ul>
             </div>
@@ -468,15 +486,21 @@
                 </span>
                 <span class="showcase-client">Branża gastronomiczna • Kompleksowa obsługa IG</span>
               </div>
-              <h3 class="showcase-title">Prowadzenie profilu Instagram: Od autorskiej fotografii po viralowe rolki</h3>
+              <h3 class="showcase-title">Prowadzenie profilu Instagram: Od fotografii po viralowe rolki</h3>
               <p class="showcase-desc">
                 Prawdziwe kadry z prowadzenia profilu lokalu gastronomicznego. Zdjęcia wykonane na miejscu w lokalu, poddane profesjonalnej postprodukcji w Photoshopie i połączone z dynamicznymi, humorystycznymi rolkami Q&amp;A. Klient zyskuje spójną estetykę i stały napływ gości bez poświęcania własnego czasu na social media.
               </p>
             </div>
 
-            <!-- 8-Image Instagram Grid Showcase with Zoom Lightbox -->
-            <div class="instagram-grid" role="region" aria-label="Siatka zdjęć z prowadzenia profilu na Instagramie">
-              <figure class="insta-item" tabindex="0" role="button" aria-label="Powiększ zdjęcie: Ramen Shoyu z chrupiącą polędwiczką i narutomaki - autorska sesja potraw" data-insta-img="assets/img/instagram/insta_gastro_1.jpg" data-insta-caption="Ramen Shoyu z chrupiącą polędwiczką i narutomaki - autorska sesja potraw">
+            <!-- 8-Image Instagram Carousel Showcase (3 visible + drag/swipe) -->
+            <div class="insta-carousel-wrap">
+              <button type="button" class="insta-nav-btn insta-nav-btn--prev" id="instaPrevBtn" aria-label="Poprzednie zdjęcia" hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <div class="instagram-grid" id="instaCarousel" role="region" aria-label="Karuzela zdjęć z prowadzenia profilu na Instagramie — przeciągnij lub użyj strzałek">
+              <figure class="insta-item" tabindex="0" role="button" aria-label="Powiększ zdjęcie: Ramen Shoyu z chrupiącą polędwiczką i narutomaki - sesja potraw" data-insta-img="assets/img/instagram/insta_gastro_1.jpg" data-insta-caption="Ramen Shoyu z chrupiącą polędwiczką i narutomaki - sesja potraw">
                 <img src="assets/img/instagram/insta_gastro_1.jpg" alt="Ramen Shoyu z chrupiącą polędwiczką - fotografia dań na Instagram" loading="lazy" />
                 <figcaption class="insta-overlay">
                   <span class="insta-label">Fotografia dań</span>
@@ -511,7 +535,7 @@
                   <span class="insta-zoom-icon" aria-hidden="true">🔍</span>
                 </figcaption>
               </figure>
-              <figure class="insta-item" tabindex="0" role="button" aria-label="Powiększ zdjęcie: Dbałość o detale wizualne na profilu - autorska obróbka" data-insta-img="assets/img/instagram/insta_gastro_6.jpg" data-insta-caption="Dbałość o detale wizualne na profilu - autorska obróbka">
+              <figure class="insta-item" tabindex="0" role="button" aria-label="Powiększ zdjęcie: Dbałość o detale wizualne na profilu - profesjonalna obróbka" data-insta-img="assets/img/instagram/insta_gastro_6.jpg" data-insta-caption="Dbałość o detale wizualne na profilu - profesjonalna obróbka">
                 <img src="assets/img/instagram/insta_gastro_6.jpg" alt="Fotografia wnętrza i dań" loading="lazy" />
                 <figcaption class="insta-overlay">
                   <span class="insta-label">Estetyka feedu</span>
@@ -532,6 +556,12 @@
                   <span class="insta-zoom-icon" aria-hidden="true">🔍</span>
                 </figcaption>
               </figure>
+            </div>
+              <button type="button" class="insta-nav-btn insta-nav-btn--next" id="instaNextBtn" aria-label="Kolejne zdjęcia">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
             </div>
 
             <!-- Scope Pillars Strip -->
@@ -804,13 +834,12 @@
             <h3 class="quote-box-title">Bezpłatna wycena w 24h</h3>
             <p class="quote-box-sub">Pola oznaczone gwiazdką (*) są wymagane. Zero zobowiązań na starcie.</p>
 
-            <form id="quoteForm" class="form-grid" action="https://formsubmit.co/karolwysocki.vyso@gmail.com" method="POST" novalidate>
-              <!-- FormSubmit config -->
-              <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="_subject" value="Nowe zapytanie o wycenę z portfolio (itsvyso.github.io)" />
-              <input type="hidden" name="_template" value="table" />
+            <form id="quoteForm" class="form-grid" action="https://api.web3forms.com/submit" method="POST" novalidate>
+              <!-- Web3Forms config -->
+              <input type="hidden" name="access_key" value="09893cfe-a594-441e-a2b9-d8cfa0e69876" />
+              <input type="hidden" name="subject" value="Nowe zapytanie o wycenę z portfolio (itsvyso.github.io)" />
               <!-- Anti-spam honeypot -->
-              <input type="text" name="_honey" style="display:none;" tabindex="-1" autocomplete="off" />
+              <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
 
               <div class="field">
                 <label for="quoteName">Imię / Nazwa kanału lub firmy *</label>

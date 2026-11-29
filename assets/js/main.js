@@ -3,8 +3,6 @@
 
   window.__MAIN_INITIALIZED = true;
 
-  window.__MAIN_INITIALIZED = true;
-
   const cfg = window.SITE_CONFIG || {};
   const projects = Array.isArray(window.PORTFOLIO_PROJECTS) ? window.PORTFOLIO_PROJECTS : [];
 
@@ -194,6 +192,96 @@
     return '';
   }
 
+  function renderProjectCard(project) {
+    const ytId = extractYouTubeId(project.youtubeId);
+    const ytThumb = ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : '';
+    const thumbSrc = project.imageSrc || project.posterSrc || ytThumb || 'assets/img/real-youtube-longform.jpg';
+    const isVertical = project.aspectRatio === '9-16';
+
+    const deliverablesHtml = (project.deliverables || [])
+      .map((d) => `<span class="tag-chip">${escapeHtml(d)}</span>`)
+      .join('');
+
+    let mediaHtml = '';
+    if (project.videoSrc) {
+      mediaHtml = `
+        <button
+          type="button"
+          class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
+          data-open-project="${escapeHtml(project.id)}"
+          aria-label="Odtwórz wideo i zobacz szczegóły projektu: ${escapeHtml(project.title)}"
+        >
+          <video
+            class="project-video-loop"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            poster="${escapeHtml(project.posterSrc || thumbSrc)}"
+          >
+            <source src="${escapeHtml(project.videoSrc)}" type="video/mp4" />
+          </video>
+          <div class="project-media-badge" aria-hidden="true">
+            <span class="media-badge-dot"></span>
+            <span>Podgląd 20s</span>
+          </div>
+          <div class="project-media-overlay" aria-hidden="true">
+            <span class="project-play-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+          </div>
+        </button>
+      `;
+    } else {
+      mediaHtml = `
+        <button
+          type="button"
+          class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
+          data-open-project="${escapeHtml(project.id)}"
+          aria-label="Otwórz szczegóły projektu: ${escapeHtml(project.title)}"
+        >
+          <img
+            class="project-thumb-img"
+            src="${escapeHtml(thumbSrc)}"
+            alt="${escapeHtml(project.title)}"
+            loading="lazy"
+          />
+        </button>
+      `;
+    }
+
+    return `
+      <article class="project-card ${isVertical ? 'project-card--vertical' : 'project-card--horizontal'}" data-project-id="${escapeHtml(project.id)}">
+        ${mediaHtml}
+
+        <div class="project-body">
+          <div class="project-meta-row">
+            <span class="project-badge">${escapeHtml(project.categoryLabel)}</span>
+            <span class="project-format">${escapeHtml(project.format)}</span>
+          </div>
+
+          <div>
+            <div class="project-context">${escapeHtml(project.context)}</div>
+            <h3 class="project-title">${escapeHtml(project.title)}</h3>
+          </div>
+
+          <p class="project-summary">${escapeHtml(project.summary)}</p>
+
+          <div class="project-tags">${deliverablesHtml}</div>
+
+          <div class="project-actions">
+            <button type="button" class="btn btn--secondary btn--sm" data-open-project="${escapeHtml(project.id)}">
+              Odtwórz wideo
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
   function renderProjects() {
     if (!projectsGrid) return;
     const filtered = activeFilter === 'all'
@@ -205,103 +293,26 @@
       return;
     }
 
-    projectsGrid.innerHTML = filtered.map((project) => {
-      const ytId = extractYouTubeId(project.youtubeId);
-      const ytThumb = ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : '';
-      const thumbSrc = project.imageSrc || project.posterSrc || ytThumb || 'assets/img/real-youtube-longform.jpg';
-      const isVertical = project.aspectRatio === '9-16';
+    const horizontalProjects = filtered.filter((p) => p.aspectRatio !== '9-16');
+    const verticalProjects = filtered.filter((p) => p.aspectRatio === '9-16');
 
-      const deliverablesHtml = (project.deliverables || [])
-        .map((d) => `<span class="tag-chip">${escapeHtml(d)}</span>`)
-        .join('');
+    const sections = [];
+    if (verticalProjects.length > 0) {
+      sections.push(`
+        <div class="projects-row projects-row--vertical" data-count="${verticalProjects.length}">
+          ${verticalProjects.map(renderProjectCard).join('')}
+        </div>
+      `);
+    }
+    if (horizontalProjects.length > 0) {
+      sections.push(`
+        <div class="projects-row projects-row--horizontal" data-count="${horizontalProjects.length}">
+          ${horizontalProjects.map(renderProjectCard).join('')}
+        </div>
+      `);
+    }
 
-      let mediaHtml = '';
-      if (project.videoSrc) {
-        mediaHtml = `
-          <button
-            type="button"
-            class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
-            data-open-project="${escapeHtml(project.id)}"
-            aria-label="Odtwórz wideo i zobacz szczegóły projektu: ${escapeHtml(project.title)}"
-          >
-            <video
-              class="project-video-loop"
-              autoplay
-              loop
-              muted
-              playsinline
-              preload="metadata"
-              poster="${escapeHtml(project.posterSrc || thumbSrc)}"
-            >
-              <source src="${escapeHtml(project.videoSrc)}" type="video/mp4" />
-            </video>
-            <div class="project-media-badge" aria-hidden="true">
-              <span class="media-badge-dot"></span>
-              <span>Podgląd 20s</span>
-            </div>
-            <div class="project-media-overlay" aria-hidden="true">
-              <span class="project-play-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="6 3 20 12 6 21 6 3"></polygon>
-                </svg>
-              </span>
-            </div>
-          </button>
-        `;
-      } else {
-        mediaHtml = `
-          <button
-            type="button"
-            class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
-            data-open-project="${escapeHtml(project.id)}"
-            aria-label="Otwórz szczegóły projektu: ${escapeHtml(project.title)}"
-          >
-            <img
-              class="project-thumb-img"
-              src="${escapeHtml(thumbSrc)}"
-              alt="${escapeHtml(project.title)}"
-              loading="lazy"
-            />
-          </button>
-        `;
-      }
-
-      return `
-        <article class="project-card" data-project-id="${escapeHtml(project.id)}">
-          ${mediaHtml}
-
-          <div class="project-body">
-            <div class="project-meta-row">
-              <span class="project-badge">${escapeHtml(project.categoryLabel)}</span>
-              <span class="project-format">${escapeHtml(project.format)}</span>
-            </div>
-
-            <div>
-              <div class="project-context">${escapeHtml(project.context)}</div>
-              <h3 class="project-title">${escapeHtml(project.title)}</h3>
-            </div>
-
-            <p class="project-summary">${escapeHtml(project.summary)}</p>
-
-            <div class="project-tags">${deliverablesHtml}</div>
-
-            <div class="project-actions">
-              <button type="button" class="btn btn--secondary btn--sm" data-open-project="${escapeHtml(project.id)}">
-                Odtwórz wideo
-              </button>
-              <a
-                href="${escapeHtml(project.externalUrl || cfg.behanceUrl || 'https://www.behance.net/vyso_creator')}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost btn--sm"
-              >
-                ${escapeHtml(project.externalLabel || 'Zobacz na Behance')} ↗
-              </a>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
+    projectsGrid.innerHTML = sections.join('');
 
     initVideoObserver();
   }
@@ -426,8 +437,9 @@
         `;
       } else if (project.modalVideoSrc || project.videoSrc) {
         const fullVideo = project.modalVideoSrc || project.videoSrc;
+        const isVertical = project.aspectRatio === '9-16';
         modalMedia.innerHTML = `
-          <div class="modal-video-wrap">
+          <div class="modal-video-wrap ${isVertical ? 'modal-video-wrap--vertical' : 'modal-video-wrap--horizontal'}">
             <video controls autoplay playsinline preload="auto" poster="${escapeHtml(project.posterSrc || '')}">
               <source src="${escapeHtml(fullVideo)}" type="video/mp4" />
               Twoja przeglądarka nie obsługuje odtwarzacza HTML5 wideo.
@@ -481,9 +493,70 @@
     }
   });
 
-  // Instagram showcase photo lightbox (z pełną dostępnością klawiatury Enter / Space)
+  // Instagram showcase carousel (przeciąganie myszą + strzałki + swipe) + photo lightbox
+  const instaCarousel = document.getElementById('instaCarousel');
+  const instaPrevBtn = document.getElementById('instaPrevBtn');
+  const instaNextBtn = document.getElementById('instaNextBtn');
+  let instaDragged = false;
+
+  if (instaCarousel) {
+    let isDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    const updateInstaArrows = () => {
+      const maxScroll = Math.max(0, instaCarousel.scrollWidth - instaCarousel.clientWidth);
+      if (instaPrevBtn) instaPrevBtn.hidden = instaCarousel.scrollLeft <= 6;
+      if (instaNextBtn) instaNextBtn.hidden = instaCarousel.scrollLeft >= maxScroll - 6;
+    };
+
+    const scrollInstaBy = (direction) => {
+      const firstItem = instaCarousel.querySelector('.insta-item');
+      const step = firstItem ? (firstItem.getBoundingClientRect().width + 16) : 340;
+      instaCarousel.scrollBy({ left: direction * step, behavior: 'smooth' });
+    };
+
+    if (instaPrevBtn) instaPrevBtn.addEventListener('click', () => scrollInstaBy(-1));
+    if (instaNextBtn) instaNextBtn.addEventListener('click', () => scrollInstaBy(1));
+
+    instaCarousel.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isDown = true;
+      instaDragged = false;
+      startX = e.pageX - instaCarousel.offsetLeft;
+      startScrollLeft = instaCarousel.scrollLeft;
+      instaCarousel.classList.add('is-dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      const x = e.pageX - instaCarousel.offsetLeft;
+      const walk = x - startX;
+      if (Math.abs(walk) > 6) {
+        instaDragged = true;
+      }
+      instaCarousel.scrollLeft = startScrollLeft - walk;
+    });
+
+    const stopDragging = () => {
+      if (!isDown) return;
+      isDown = false;
+      instaCarousel.classList.remove('is-dragging');
+      setTimeout(() => {
+        instaDragged = false;
+      }, 60);
+    };
+
+    window.addEventListener('mouseup', stopDragging);
+    instaCarousel.addEventListener('mouseleave', stopDragging);
+    instaCarousel.addEventListener('scroll', updateInstaArrows, { passive: true });
+    window.addEventListener('resize', updateInstaArrows);
+    updateInstaArrows();
+  }
+
   document.querySelectorAll('.insta-item').forEach((item) => {
     const handleOpenInsta = () => {
+      if (instaDragged) return;
       const imgSrc = item.getAttribute('data-insta-img');
       const caption = item.getAttribute('data-insta-caption') || 'Fotografia z prowadzenia profilu gastronomicznego';
       if (!imgSrc || !modalBackdrop) return;
@@ -492,7 +565,7 @@
       pauseAllCardVideos();
 
       if (modalTitle) modalTitle.textContent = 'Fotografia na profil Instagram';
-      if (modalContext) modalContext.textContent = 'Social Media & Gastro • Autorska sesja potraw';
+      if (modalContext) modalContext.textContent = 'Social Media & Gastro • Sesja fotograficzna potraw';
       if (modalSummary) modalSummary.textContent = caption;
 
       if (modalMeta) {
@@ -721,8 +794,9 @@
       e.preventDefault();
       clearFieldErrors();
 
+      const honeyInput = quoteForm.querySelector('input[name="_honey"]');
       const botCheck = quoteForm.querySelector('input[name="botcheck"]');
-      if (botCheck && botCheck.checked) {
+      if ((honeyInput && honeyInput.value.trim() !== '') || (botCheck && botCheck.checked)) {
         return;
       }
 
@@ -869,6 +943,62 @@
         }
       }
     });
+  }
+
+  // =========================================================================
+  // HERO STAGE AMBIENT SHOWREEL CYCLER (za logo MF)
+  // =========================================================================
+  const heroStageReel = document.getElementById('heroStageReel');
+  const heroReelVideo = document.getElementById('heroReelVideo');
+  const heroReelLabel = document.getElementById('heroReelLabel');
+
+  if (heroStageReel && heroReelVideo) {
+    const reelClips = [
+      { src: 'assets/media/loop_yt_longform.mp4', poster: 'assets/media/loop_yt_longform_poster.jpg', label: 'YouTube Long-form' },
+      { src: 'assets/media/loop_yt_challenge.mp4', poster: 'assets/media/loop_yt_challenge_poster.jpg', label: 'YouTube Duże Formaty' },
+      { src: 'assets/media/loop_realestate_nadawki.mp4', poster: 'assets/media/loop_realestate_nadawki_poster.jpg', label: 'Realizacje Video 3D' }
+    ];
+    let clipIdx = 0;
+    let heroVisible = true;
+
+    heroReelVideo.muted = true;
+    heroReelVideo.defaultMuted = true;
+    heroReelVideo.play().catch(() => {});
+
+    heroStageReel.addEventListener('click', () => {
+      const target = document.getElementById('realizacje');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    if ('IntersectionObserver' in window) {
+      const heroObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          heroVisible = entry.isIntersecting;
+          if (heroVisible && !document.hidden) {
+            heroReelVideo.play().catch(() => {});
+          } else {
+            heroReelVideo.pause();
+          }
+        });
+      }, { threshold: 0.15 });
+      heroObs.observe(heroStageReel);
+    }
+
+    setInterval(() => {
+      if (!heroVisible || document.hidden) return;
+      clipIdx = (clipIdx + 1) % reelClips.length;
+      const nextClip = reelClips[clipIdx];
+      heroReelVideo.classList.add('is-fading');
+      setTimeout(() => {
+        heroReelVideo.src = nextClip.src;
+        heroReelVideo.poster = nextClip.poster;
+        heroReelVideo.muted = true;
+        heroReelVideo.defaultMuted = true;
+        if (heroReelLabel) heroReelLabel.textContent = nextClip.label;
+        heroReelVideo.play().catch(() => {});
+        heroReelVideo.classList.remove('is-fading');
+      }, 450);
+    }, 4500);
   }
 
   window.__MAIN_INITIALIZED = true;

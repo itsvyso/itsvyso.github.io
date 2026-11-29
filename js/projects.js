@@ -79,7 +79,7 @@ window.PORTFOLIO_PROJECTS = [
     title: 'Prowadzenie profilu IG & Viral Reels Gastro',
     context: 'Kompleksowa obsługa profilu gastronomicznego',
     summary:
-      'Stałe prowadzenie profilu restauracji: viralowe rolki odpowiadające na opinie z humorem, autorska sesja potraw i spójny feed budujący gości.',
+      'Stałe prowadzenie profilu restauracji: viralowe rolki odpowiadające na opinie z humorem, sesja potraw i spójny feed budujący gości.',
     deliverables: ['Viralowe rolki z humorem', 'Fotografia potraw', 'Spójna siatka IG'],
     software: 'Premiere Pro • After Effects • Photoshop',
     previewType: 'local-video',
@@ -101,7 +101,7 @@ window.PORTFOLIO_PROJECTS = [
     title: 'Rolka ekspercka: Biznes & Storytelling',
     context: 'Format narracyjny pod budowanie marki osobistej',
     summary:
-      'Dynamiczny hook 0-3s, autorskie napisy w After Effects, kinowa korekcja kolorów i płynne przebitki wciągające w historię od pierwszej sekundy.',
+      'Dynamiczny hook 0-3s, dopracowane napisy w After Effects, kinowa korekcja kolorów i płynne przebitki wciągające w historię od pierwszej sekundy.',
     deliverables: ['Mocny hook 0-3s', 'Kinowe napisy AE', 'Storytelling wideo'],
     software: 'Premiere Pro • After Effects',
     previewType: 'local-video',
