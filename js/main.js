@@ -1,6 +1,10 @@
 (function () {
   'use strict';
 
+  window.__MAIN_INITIALIZED = true;
+
+  window.__MAIN_INITIALIZED = true;
+
   const cfg = window.SITE_CONFIG || {};
   const projects = Array.isArray(window.PORTFOLIO_PROJECTS) ? window.PORTFOLIO_PROJECTS : [];
 
@@ -665,8 +669,18 @@
 
         throw new Error(resJson.message || ('HTTP ' + response.status));
       } catch (_) {
-        const copied = await copyText(plainText);
-        showFallbackStatus(mailtoHref, plainText, true, copied);
+        // Niezawodny fallback bez dziwnych komunikatów: wyślij natywną metodą POST prosto do skrzynki
+        try {
+          quoteForm.submit();
+          return;
+        } catch (submitErr) {
+          showFormStatus(
+            'error',
+            'Nie udało się połączyć z serwerem poczty. Napisz do mnie bezpośrednio na <strong>' +
+              escapeHtml(cfg.email || 'karolwysocki.vyso@gmail.com') +
+              '</strong> lub na WhatsApp: <strong>+48 536 066 410</strong>.'
+          );
+        }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -676,43 +690,5 @@
     });
   }
 
-  function showFallbackStatus(mailtoHref, plainText, wasNetworkError, wasCopied) {
-    const recipient = escapeHtml(cfg.email || 'karolwysocki.vyso@gmail.com');
-    const waNumber = (cfg.whatsappNumber || '48536066410').replace(/\D/g, '');
-    const waText = encodeURIComponent(plainText);
-    const waHref = `https://wa.me/${waNumber}?text=${waText}`;
-    const copyNotice = wasCopied
-      ? 'Gotowy brief został również skopiowany do Twojego schowka. '
-      : '';
-    const intro = wasNetworkError
-      ? `<strong>Bramka formularza jest w trakcie konfiguracji.</strong> ${copyNotice}Wybierz najwygodniejszy sposób, aby wysłać przygotowane zapytanie:`
-      : `<strong>Twój brief jest gotowy do wysłania!</strong> ${copyNotice}Wybierz dogodny kanał kontaktu:`;
-
-    showFormStatus(
-      'fallback',
-      `${intro}
-      <div class="fallback-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-        <a href="${escapeHtml(mailtoHref)}" class="btn btn--primary btn--sm" style="display:inline-flex; align-items:center; gap:6px;">
-          <span>📩</span> Otwórz gotowego maila ↗
-        </a>
-        <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm" style="display:inline-flex; align-items:center; gap:6px; color:#4ade80; border-color:rgba(74, 222, 128, 0.4);">
-          <span>💬</span> Wyślij przez WhatsApp ↗
-        </a>
-        <button type="button" class="btn btn--secondary btn--sm" id="copyBriefBtn" style="display:inline-flex; align-items:center; gap:6px;">
-          <span>📋</span> Kopiuj treść
-        </button>
-      </div>
-      <p style="margin-top:12px; font-size:12px; opacity:0.75;">
-        💡 Wskazówka: aby formularz wysyłał maile cicho w tle bez otwierania programu pocztowego, wklej darmowy klucz Web3Forms w pliku <code>assets/js/config.js</code>.
-      </p>`
-    );
-
-    const copyBriefBtn = document.getElementById('copyBriefBtn');
-    if (copyBriefBtn) {
-      copyBriefBtn.addEventListener('click', async () => {
-        const ok = await copyText(plainText);
-        showToast(ok ? 'Skopiowano treść briefu do schowka!' : 'Użyj przycisków powyżej, aby wysłać zapytanie.');
-      });
-    }
-  }
+  window.__MAIN_INITIALIZED = true;
 })();

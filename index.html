@@ -678,16 +678,20 @@
             <h3 class="quote-box-title">Bezpłatna wycena w 24h</h3>
             <p class="quote-box-sub">Pola oznaczone gwiazdką (*) są wymagane. Zero zobowiązań na starcie.</p>
 
-            <form id="quoteForm" class="form-grid" novalidate>
+            <form id="quoteForm" class="form-grid" action="https://formsubmit.co/karolwysocki.vyso@gmail.com" method="POST" novalidate>
+              <!-- FormSubmit config -->
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_subject" value="Nowe zapytanie o wycenę z portfolio (itsvyso.github.io)" />
+              <input type="hidden" name="_template" value="table" />
               <!-- Anti-spam honeypot -->
-              <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true" />
+              <input type="text" name="_honey" style="display:none;" tabindex="-1" autocomplete="off" />
 
               <div class="field">
                 <label for="quoteName">Imię / Nazwa kanału lub firmy *</label>
                 <input
                   type="text"
                   id="quoteName"
-                  name="name"
+                  name="Imie_lub_Firma"
                   placeholder="np. Jan Kowalski / Nazwa marki"
                   required
                 />
@@ -698,7 +702,7 @@
                 <input
                   type="email"
                   id="quoteEmail"
-                  name="email"
+                  name="Email"
                   placeholder="twoj@email.pl"
                   required
                 />
@@ -709,14 +713,14 @@
                 <input
                   type="text"
                   id="quoteContact"
-                  name="contact"
+                  name="Telefon_Social"
                   placeholder="np. +48 500 000 000 lub @profil"
                 />
               </div>
 
               <div class="field">
                 <label for="quoteService">Czego potrzebujesz? *</label>
-                <select id="quoteService" name="service">
+                <select id="quoteService" name="Usluga">
                   <option value="Kompleksowe prowadzenie profili (IG / TikTok / Shorts)">Kompleksowe prowadzenie profili (IG / TikTok / Shorts)</option>
                   <option value="YouTube Long-form & Duże formaty">YouTube Long-form &amp; Duże formaty</option>
                   <option value="Rolki Organiczne (Reels / TikTok / Shorts)">Rolki Organiczne (Reels / TikTok / Shorts)</option>
@@ -727,7 +731,7 @@
 
               <div class="field field--full">
                 <label for="quoteScope">Zakres współpracy</label>
-                <select id="quoteScope" name="scope">
+                <select id="quoteScope" name="Zakres_Wspolpracy">
                   <option value="Tylko montaż (mam własne nagrania, praca zdalna)">Tylko montaż (mam własne nagrania, praca zdalna)</option>
                   <option value="Stałe prowadzenie profilu (koncepcja + montaż + publikacje)">Stałe prowadzenie profilu (koncepcja + montaż + publikacje)</option>
                   <option value="Nagranie + Montaż (Białystok i okolice)">Nagranie + Montaż (Białystok i okolice)</option>
@@ -739,7 +743,7 @@
                 <label for="quoteMessage">Krótki opis projektu / branża / liczba materiałów *</label>
                 <textarea
                   id="quoteMessage"
-                  name="message"
+                  name="Opis_Projektu"
                   placeholder="Napisz w kilku zdaniach, czym się zajmujesz, nad czym chcesz pracować i na kiedy planujesz start..."
                   required
                 ></textarea>
@@ -834,5 +838,21 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/projects.js"></script>
   <script src="assets/js/main.js"></script>
+  <!-- Fallback w razie gdyby pliki JS zostały wgrane bezpośrednio do folderu js/ -->
+  <script>
+    if (!window.SITE_CONFIG) {
+      document.write('<script src="js/config.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (!window.PORTFOLIO_PROJECTS) {
+      document.write('<script src="js/projects.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (!window.__MAIN_INITIALIZED) {
+      document.write('<script src="js/main.js"><\/script>');
+    }
+  </script>
 </body>
 </html>

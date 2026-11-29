@@ -23,7 +23,7 @@ window.PORTFOLIO_PROJECTS = [
     previewType: 'behance-card',
     imageSrc: 'assets/img/real-reels-ads.jpg',
     youtubeId: '',
-    externalUrl: 'https://www.behance.net/vyso_creator',
+    externalUrl: 'https://www.behance.net/gallery/258051513/Rolki-Reklamowe-Organiczne-Paid-AdsReelsTikTok',
     externalLabel: 'Zobacz na Behance',
     quoteCategory: 'Rolki Organiczne (Reels / TikTok / Shorts)',
     quoteScope: 'Tylko montaż (mam własne nagrania, praca zdalna)'
@@ -42,7 +42,7 @@ window.PORTFOLIO_PROJECTS = [
     previewType: 'behance-card',
     imageSrc: 'assets/img/real-youtube-longform.jpg',
     youtubeId: '',
-    externalUrl: 'https://www.behance.net/vyso_creator',
+    externalUrl: 'https://www.behance.net/gallery/254120255/YouTube-Vlogi-Long-Form-(Retencja-Storytelling)',
     externalLabel: 'Zobacz na Behance',
     quoteCategory: 'YouTube Long-form & Duże formaty',
     quoteScope: 'Tylko montaż (mam własne nagrania, praca zdalna)'
@@ -61,7 +61,7 @@ window.PORTFOLIO_PROJECTS = [
     previewType: 'behance-card',
     imageSrc: 'assets/img/real-nieruchomosci.jpg',
     youtubeId: '',
-    externalUrl: 'https://www.behance.net/vyso_creator',
+    externalUrl: 'https://www.behance.net/gallery/254115921/Wideo-Nieruchomosci-3D-Camera-Tracking',
     externalLabel: 'Zobacz na Behance',
     quoteCategory: 'Realizacje video',
     quoteScope: 'Nagranie + Montaż (Białystok i okolice)'

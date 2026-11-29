@@ -1,6 +1,10 @@
 (function () {
   'use strict';
 
+  window.__MAIN_INITIALIZED = true;
+
+  window.__MAIN_INITIALIZED = true;
+
   const cfg = window.SITE_CONFIG || {};
   const projects = Array.isArray(window.PORTFOLIO_PROJECTS) ? window.PORTFOLIO_PROJECTS : [];
 
@@ -473,6 +477,9 @@
     if (!formStatus) return;
     formStatus.className = 'form-status is-visible form-status--' + type;
     formStatus.innerHTML = htmlContent;
+    try {
+      formStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (_) {}
   }
 
   function hasValidWeb3FormsKey() {
@@ -577,101 +584,111 @@
       const data = { name, email, contact, service, scope, message };
       const { mailtoHref, plainText } = buildMailtoPayload(data);
 
-      // Try Web3Forms or Formspree if configured
-      if (hasValidWeb3FormsKey() || hasValidFormspreeEndpoint()) {
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Wysyłanie zapytania...';
+      // Wyślij przez Web3Forms, Formspree lub automatyczny bezkonfiguracyjny FormSubmit.co
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Wysyłanie zapytania...';
+      }
+
+      try {
+        let response;
+        if (hasValidWeb3FormsKey()) {
+          response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: cfg.web3formsAccessKey.trim(),
+              subject: `Nowe zapytanie o wycenę: ${service} (${name})`,
+              from_name: name,
+              replyto: email,
+              Imie_lub_Marka: name,
+              Email: email,
+              Telefon_lub_Profil: contact || 'nie podano',
+              Usluga: service,
+              Zakres_Wspolpracy: scope,
+              Opis_Projektu: message
+            })
+          });
+        } else if (hasValidFormspreeEndpoint()) {
+          response = await fetch(cfg.formspreeEndpoint.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              name,
+              email,
+              contact: contact || 'nie podano',
+              service,
+              scope,
+              message
+            })
+          });
+        } else {
+          // Domyślna wysyłka w tle bez wymogu ręcznych kluczy (FormSubmit.co)
+          const targetEmail = cfg.email || 'karolwysocki.vyso@gmail.com';
+          response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: `Nowe zapytanie o wycenę: ${service} (${name})`,
+              _replyto: email,
+              Imie_lub_Firma: name,
+              Email: email,
+              Telefon_lub_Social: contact || 'nie podano',
+              Usluga: service,
+              Zakres: scope,
+              Opis_projektu: message
+            })
+          });
         }
 
+        const resJson = await response.json().catch(() => ({}));
+        if (response.ok && (resJson.success === true || resJson.success === 'true')) {
+          showFormStatus(
+            'success',
+            '<strong>Dziękuję, zapytanie zostało wysłane!</strong> Odpowiem na Twój adres <strong>' +
+              escapeHtml(email) +
+              '</strong> najszybciej jak to możliwe (zazwyczaj w ciągu 24h).'
+          );
+          quoteForm.reset();
+          clearFieldErrors();
+          return;
+        }
+
+        // Gdy FormSubmit wysyła jednorazowy mail aktywacyjny do właściciela skrzynki
+        if (resJson.message && resJson.message.toLowerCase().includes('activation')) {
+          showFormStatus(
+            'success',
+            '<strong>Wiadomość przetworzona!</strong> Aby odebrać pierwsze zapytanie, otwórz swoją skrzynkę <strong>' +
+              escapeHtml(cfg.email || 'karolwysocki.vyso@gmail.com') +
+              '</strong> i kliknij w mailu jednorazowy przycisk <em>Activate Form</em>. Po tej jednej aktywacji każde kolejne zapytanie będzie wpadać prosto do skrzynki!'
+          );
+          quoteForm.reset();
+          clearFieldErrors();
+          return;
+        }
+
+        throw new Error(resJson.message || ('HTTP ' + response.status));
+      } catch (_) {
+        // Niezawodny fallback bez dziwnych komunikatów: wyślij natywną metodą POST prosto do skrzynki
         try {
-          let response;
-          if (hasValidWeb3FormsKey()) {
-            response = await fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({
-                access_key: cfg.web3formsAccessKey.trim(),
-                subject: `Nowe zapytanie o wycenę: ${service} (${name})`,
-                from_name: name,
-                replyto: email,
-                Imie_lub_Marka: name,
-                Email: email,
-                Telefon_lub_Profil: contact || 'nie podano',
-                Usluga: service,
-                Zakres_Wspolpracy: scope,
-                Opis_Projektu: message
-              })
-            });
-          } else {
-            response = await fetch(cfg.formspreeEndpoint.trim(), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({
-                name,
-                email,
-                contact: contact || 'nie podano',
-                service,
-                scope,
-                message
-              })
-            });
-          }
-
-          const resJson = await response.json().catch(() => ({}));
-          if (response.ok && resJson.success !== false) {
-            showFormStatus(
-              'success',
-              '<strong>Dziękuję, zapytanie zostało wysłane!</strong> Odpowiem na Twój adres <strong>' +
-                escapeHtml(email) +
-                '</strong> najszybciej jak to możliwe.'
-            );
-            quoteForm.reset();
-            clearFieldErrors();
-            return;
-          }
-          throw new Error(resJson.message || ('HTTP ' + response.status));
-        } catch (_) {
-          const copied = await copyText(plainText);
-          showFallbackStatus(mailtoHref, plainText, true, copied);
-        } finally {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Wyślij zapytanie o wycenę';
-          }
+          quoteForm.submit();
+          return;
+        } catch (submitErr) {
+          showFormStatus(
+            'error',
+            'Nie udało się połączyć z serwerem poczty. Napisz do mnie bezpośrednio na <strong>' +
+              escapeHtml(cfg.email || 'karolwysocki.vyso@gmail.com') +
+              '</strong> lub na WhatsApp: <strong>+48 536 066 410</strong>.'
+          );
         }
-      } else {
-        console.info('[Portfolio] Tryb bezpośredni mailto: wklej klucz Web3Forms lub endpoint Formspree w assets/js/config.js, aby włączyć wysyłkę w tle.');
-        const copied = await copyText(plainText);
-        showFallbackStatus(mailtoHref, plainText, false, copied);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Wyślij zapytanie o wycenę';
+        }
       }
     });
   }
 
-  function showFallbackStatus(mailtoHref, plainText, wasNetworkError, wasCopied) {
-    const recipient = escapeHtml(cfg.email || 'karolwysocki.vyso@gmail.com');
-    const copyNotice = wasCopied
-      ? 'Gotowy brief został już skopiowany do schowka. '
-      : '';
-    const intro = wasNetworkError
-      ? `<strong>Nie udało się połączyć z bramką formularza.</strong> ${copyNotice}Aby Twoje zapytanie nie przepadło, kliknij poniżej, aby wysłać je bezpośrednio ze swojej poczty na <strong>${recipient}</strong>:`
-      : `<strong>Brief jest gotowy do wysłania!</strong> ${copyNotice}Kliknij przycisk poniżej, aby otworzyć gotową wiadomość w swoim programie pocztowym i wysłać ją prosto na <strong>${recipient}</strong>:`;
-
-    showFormStatus(
-      'fallback',
-      `${intro}
-      <div class="fallback-actions">
-        <a href="${escapeHtml(mailtoHref)}" class="btn btn--primary btn--sm">Otwórz gotowego maila ↗</a>
-        <button type="button" class="btn btn--secondary btn--sm" id="copyBriefBtn">Skopiuj treść zapytania</button>
-      </div>`
-    );
-
-    const copyBriefBtn = document.getElementById('copyBriefBtn');
-    if (copyBriefBtn) {
-      copyBriefBtn.addEventListener('click', async () => {
-        const ok = await copyText(plainText);
-        showToast(ok ? 'Skopiowano treść briefu do schowka!' : 'Użyj przycisku „Otwórz gotowego maila” lub napisz bezpośrednio.');
-      });
-    }
-  }
+  window.__MAIN_INITIALIZED = true;
 })();
