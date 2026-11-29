@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
   // OPCJA 1 (Rekomendowana: Web3Forms, darmowe 250 wiadomości/mies.):
   // Wejdź na https://web3forms.com -> wpisz karolwysocki.vyso@gmail.com -> skopiuj Access Key
   // i wklej go poniżej zamiast 'WKLEJ_TUTAJ_KLUCZ_WEB3FORMS'.
-  web3formsAccessKey: 'WKLEJ_TUTAJ_KLUCZ_WEB3FORMS',
+  web3formsAccessKey: '09893cfe-a594-441e-a2b9-d8cfa0e69876',
 
   // OPCJA 2 (Alternatywa: Formspree):
   // Jeśli wolisz Formspree, wklej pełny URL np. 'https://formspree.io/f/twojkod'

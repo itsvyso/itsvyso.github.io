@@ -859,7 +859,7 @@
             'error',
             'Nie udało się połączyć z serwerem poczty. Napisz do mnie bezpośrednio na <strong>' +
               escapeHtml(cfg.email || 'karolwysocki.vyso@gmail.com') +
-              '</strong> lub na WhatsApp: <strong>+48 536 066 410</strong>.'
+              '</strong> lub przez przycisk <strong>WhatsApp</strong> powyżej.'
           );
         }
       } finally {

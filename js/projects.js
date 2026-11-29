@@ -6,11 +6,33 @@
  */
 window.PORTFOLIO_PROJECTS = [
   {
+    id: 'rolki-organiczne-social-media',
+    categories: ['reels'],
+    categoryLabel: 'Rolki Organiczne & Social Media',
+    format: '9:16 • Reels / TikTok / Shorts',
+    title: 'Rolki Organiczne & Social Media',
+    context: 'Dynamiczny montaż pod maksymalną retencję',
+    summary:
+      'Mocny hook w pierwszych sekundach, rytmiczny montaż pod mowę, animowane napisy w After Effects i dopracowany sound design.',
+    deliverables: ['Hook 0-3s', 'Napisy After Effects', 'Sound Design'],
+    software: 'Premiere Pro • After Effects',
+    previewType: 'local-video',
+    videoSrc: 'assets/media/loop_reels_organic.mp4',
+    modalVideoSrc: 'assets/media/showcase_reels_organic.mp4',
+    posterSrc: 'assets/media/loop_reels_organic_poster.jpg',
+    imageSrc: 'assets/media/loop_reels_organic_poster.jpg',
+    aspectRatio: '9-16',
+    externalUrl: 'https://www.behance.net/vyso_creator',
+    externalLabel: 'Zobacz na Behance',
+    quoteCategory: 'Rolki Organiczne (Reels / TikTok / Shorts)',
+    quoteScope: 'Tylko montaż (mam własne nagrania, praca zdalna)'
+  },
+  {
     id: 'youtube-longform-streamer',
     categories: ['youtube'],
     categoryLabel: 'YouTube Long-form',
     format: '16:9 • Duże formaty 4K',
-    title: 'YouTube Long-form: Studio & Entertainment',
+    title: 'Montaż dużych formatów YouTube',
     context: 'Produkcja rozrywkowa o wysokich zasięgach',
     summary:
       'Pełnometrażowy montaż ze storytellingiem, dynamicznym pacingiem, memami i dopracowanym sound designem pod maksymalną retencję widza.',
@@ -28,12 +50,34 @@ window.PORTFOLIO_PROJECTS = [
     quoteScope: 'Tylko montaż (mam własne nagrania, praca zdalna)'
   },
   {
+    id: 'wideo-nieruchomosci-3d-tracking',
+    categories: ['realestate'],
+    categoryLabel: 'Realizacje video',
+    format: '9:16 • Nagranie + Montaż',
+    title: 'Wideo nieruchomości & Tracking 3D',
+    context: 'Prezentacja lokalu i wnętrza na social media',
+    summary:
+      'Płynne ujęcia ze stabilizacją, dynamiczne przejście z mapy, przestrzenny tracking metrażu w After Effects i dopracowana kolorystyka wnętrz.',
+    deliverables: ['Ujęcia stabilizowane', 'Tracking 3D w AE', 'Color Grading'],
+    software: 'Premiere Pro • After Effects',
+    previewType: 'local-video',
+    videoSrc: 'assets/media/loop_realestate_nadawki.mp4',
+    modalVideoSrc: 'assets/media/showcase_realestate_nadawki.mp4',
+    posterSrc: 'assets/media/loop_realestate_nadawki_poster.jpg',
+    imageSrc: 'assets/media/loop_realestate_nadawki_poster.jpg',
+    aspectRatio: '9-16',
+    externalUrl: 'https://www.behance.net/gallery/254115921/Wideo-Nieruchomosci-3D-Camera-Tracking',
+    externalLabel: 'Zobacz na Behance',
+    quoteCategory: 'Realizacje video',
+    quoteScope: 'Nagranie + Montaż (Białystok i okolice)'
+  },
+  {
     id: 'instagram-prowadzenie-gastro',
     categories: ['reels', 'social'],
     categoryLabel: 'Prowadzenie profilu IG',
     format: '9:16 • Reels & Fotografia dań',
     title: 'Prowadzenie profilu IG & Viral Reels Gastro',
-    context: 'Kompleksowa obsługa lokalu gastro w Białymstoku',
+    context: 'Kompleksowa obsługa profilu gastronomicznego',
     summary:
       'Stałe prowadzenie profilu restauracji: viralowe rolki odpowiadające na opinie z humorem, autorska sesja potraw i spójny feed budujący gości.',
     deliverables: ['Viralowe rolki z humorem', 'Fotografia potraw', 'Spójna siatka IG'],
@@ -58,7 +102,7 @@ window.PORTFOLIO_PROJECTS = [
     context: 'Format narracyjny pod budowanie marki osobistej',
     summary:
       'Dynamiczny hook 0-3s, autorskie napisy w After Effects, kinowa korekcja kolorów i płynne przebitki wciągające w historię od pierwszej sekundy.',
-    deliverables: ['Mocny hook 0-3 s', 'Kinowe napisy AE', 'Storytelling wideo'],
+    deliverables: ['Mocny hook 0-3s', 'Kinowe napisy AE', 'Storytelling wideo'],
     software: 'Premiere Pro • After Effects',
     previewType: 'local-video',
     videoSrc: 'assets/media/loop_reels_ogilvy.mp4',
@@ -92,27 +136,5 @@ window.PORTFOLIO_PROJECTS = [
     externalLabel: 'Zobacz na Behance',
     quoteCategory: 'YouTube Long-form & Duże formaty',
     quoteScope: 'Tylko montaż (mam własne nagrania, praca zdalna)'
-  },
-  {
-    id: 'wideo-nieruchomosci-3d-tracking',
-    categories: ['realestate'],
-    categoryLabel: 'Realizacje video',
-    format: 'Nagranie + Montaż • Białystok & Okolice',
-    title: 'Wideo nieruchomości & Tracking 3D',
-    context: 'Prezentacja lokalu i wnętrza na social media',
-    summary:
-      'Płynne ujęcia ze stabilizacją, dynamiczne przejście z mapy, przestrzenny tracking metrażu w After Effects i dopracowana kolorystyka wnętrz.',
-    deliverables: ['Ujęcia stabilizowane', 'Tracking 3D w AE', 'Color Grading'],
-    software: 'Premiere Pro • After Effects',
-    previewType: 'local-video',
-    videoSrc: 'assets/media/loop_realestate_nadawki.mp4',
-    modalVideoSrc: 'assets/media/showcase_realestate_nadawki.mp4',
-    posterSrc: 'assets/media/loop_realestate_nadawki_poster.jpg',
-    imageSrc: 'assets/media/loop_realestate_nadawki_poster.jpg',
-    aspectRatio: '9-16',
-    externalUrl: 'https://www.behance.net/gallery/254115921/Wideo-Nieruchomosci-3D-Camera-Tracking',
-    externalLabel: 'Zobacz na Behance',
-    quoteCategory: 'Realizacje video',
-    quoteScope: 'Nagranie + Montaż (Białystok i okolice)'
   }
 ];
