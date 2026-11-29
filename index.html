@@ -38,7 +38,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261129b" />
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -990,24 +990,8 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/projects.js"></script>
-  <script src="assets/js/main.js"></script>
-  <!-- Fallback w razie gdyby pliki JS zostały wgrane bezpośrednio do folderu js/ -->
-  <script>
-    if (!window.SITE_CONFIG) {
-      document.write('<script src="js/config.js"><\/script>');
-    }
-  </script>
-  <script>
-    if (!window.PORTFOLIO_PROJECTS) {
-      document.write('<script src="js/projects.js"><\/script>');
-    }
-  </script>
-  <script>
-    if (!window.__MAIN_INITIALIZED) {
-      document.write('<script src="js/main.js"><\/script>');
-    }
-  </script>
+  <script src="assets/js/config.js?v=20261129b"></script>
+  <script src="assets/js/projects.js?v=20261129b"></script>
+  <script src="assets/js/main.js?v=20261129b"></script>
 </body>
 </html>
