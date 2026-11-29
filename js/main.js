@@ -209,16 +209,50 @@
       const ytId = extractYouTubeId(project.youtubeId);
       const ytThumb = ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : '';
       const thumbSrc = project.imageSrc || project.posterSrc || ytThumb || 'assets/img/real-youtube-longform.jpg';
+      const isVertical = project.aspectRatio === '9-16';
 
       const deliverablesHtml = (project.deliverables || [])
         .map((d) => `<span class="tag-chip">${escapeHtml(d)}</span>`)
         .join('');
 
-      return `
-        <article class="project-card" data-project-id="${escapeHtml(project.id)}">
+      let mediaHtml = '';
+      if (project.videoSrc) {
+        mediaHtml = `
           <button
             type="button"
-            class="project-media"
+            class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
+            data-open-project="${escapeHtml(project.id)}"
+            aria-label="Odtwórz wideo i zobacz szczegóły projektu: ${escapeHtml(project.title)}"
+          >
+            <video
+              class="project-video-loop"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              poster="${escapeHtml(project.posterSrc || thumbSrc)}"
+            >
+              <source src="${escapeHtml(project.videoSrc)}" type="video/mp4" />
+            </video>
+            <div class="project-media-badge" aria-hidden="true">
+              <span class="media-badge-dot"></span>
+              <span>Podgląd 20s</span>
+            </div>
+            <div class="project-media-overlay" aria-hidden="true">
+              <span class="project-play-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                </svg>
+              </span>
+            </div>
+          </button>
+        `;
+      } else {
+        mediaHtml = `
+          <button
+            type="button"
+            class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
             data-open-project="${escapeHtml(project.id)}"
             aria-label="Otwórz szczegóły projektu: ${escapeHtml(project.title)}"
           >
@@ -229,6 +263,12 @@
               loading="lazy"
             />
           </button>
+        `;
+      }
+
+      return `
+        <article class="project-card" data-project-id="${escapeHtml(project.id)}">
+          ${mediaHtml}
 
           <div class="project-body">
             <div class="project-meta-row">
@@ -247,7 +287,7 @@
 
             <div class="project-actions">
               <button type="button" class="btn btn--secondary btn--sm" data-open-project="${escapeHtml(project.id)}">
-                Szczegóły
+                Odtwórz wideo
               </button>
               <a
                 href="${escapeHtml(project.externalUrl || cfg.behanceUrl || 'https://www.behance.net/vyso_creator')}"
@@ -305,10 +345,10 @@
             ></iframe>
           </div>
         `;
-      } else if (project.previewType === 'local-video' && project.videoSrc) {
+      } else if (project.videoSrc) {
         modalMedia.innerHTML = `
           <div class="modal-video-wrap">
-            <video controls playsinline preload="metadata" poster="${escapeHtml(project.posterSrc || '')}">
+            <video controls autoplay playsinline preload="auto" poster="${escapeHtml(project.posterSrc || '')}">
               <source src="${escapeHtml(project.videoSrc)}" type="video/mp4" />
               Twoja przeglądarka nie obsługuje odtwarzacza HTML5 wideo.
             </video>
@@ -360,6 +400,58 @@
       }
     });
   }
+
+  // Instagram showcase photo lightbox
+  document.querySelectorAll('.insta-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const imgSrc = item.getAttribute('data-insta-img');
+      const caption = item.getAttribute('data-insta-caption') || 'Fotografia z prowadzenia profilu gastronomicznego';
+      if (!imgSrc || !modalBackdrop) return;
+
+      lastFocusedEl = document.activeElement;
+
+      if (modalTitle) modalTitle.textContent = 'Fotografia na profil Instagram';
+      if (modalContext) modalContext.textContent = 'Social Media & Gastro • Autorska sesja potraw';
+      if (modalSummary) modalSummary.textContent = caption;
+
+      if (modalMeta) {
+        modalMeta.innerHTML = `
+          <span class="tag-chip">Fotografia kulinarna</span>
+          <span class="tag-chip">Adobe Photoshop</span>
+          <span class="tag-chip">Stylizacja potraw</span>
+          <span class="tag-chip">Siatka Instagram</span>
+        `;
+      }
+
+      if (modalMedia) {
+        modalMedia.innerHTML = `
+          <div class="modal-video-wrap">
+            <img
+              src="${escapeHtml(imgSrc)}"
+              alt="${escapeHtml(caption)}"
+              class="modal-still-img"
+              style="max-height: 70vh; object-fit: contain; margin: 0 auto; display: block;"
+            />
+          </div>
+        `;
+      }
+
+      if (modalExternalBtn) {
+        modalExternalBtn.href = cfg.behanceUrl || 'https://www.behance.net/vyso_creator';
+        modalExternalBtn.textContent = 'Zobacz portfolio Behance ↗';
+      }
+
+      if (modalQuoteBtn) {
+        modalQuoteBtn.setAttribute('data-modal-quote-service', 'Kompleksowe prowadzenie profili (IG / TikTok / Shorts)');
+        modalQuoteBtn.setAttribute('data-modal-quote-scope', 'Stałe prowadzenie profilu (koncepcja + montaż + publikacje)');
+      }
+
+      modalBackdrop.classList.add('is-open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      if (modalCloseBtn) modalCloseBtn.focus();
+    });
+  });
 
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', () => closeProjectModal(true));
   if (modalBackdrop) {
