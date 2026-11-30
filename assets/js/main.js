@@ -716,8 +716,13 @@
 
   if (instaCarousel) {
     let isDown = false;
+    let isHovered = false;
+    let isVisible = true;
     let startX = 0;
     let startScrollLeft = 0;
+    let lastTime = 0;
+    let pauseUntil = 0;
+    let exactScroll = instaCarousel.scrollLeft;
 
     const updateInstaArrows = () => {
       const maxScroll = Math.max(0, instaCarousel.scrollWidth - instaCarousel.clientWidth);
@@ -728,11 +733,24 @@
     const scrollInstaBy = (direction) => {
       const firstItem = instaCarousel.querySelector('.insta-item');
       const step = firstItem ? (firstItem.getBoundingClientRect().width + 16) : 340;
+      pauseUntil = performance.now() + 2600;
       instaCarousel.scrollBy({ left: direction * step, behavior: 'smooth' });
     };
 
     if (instaPrevBtn) instaPrevBtn.addEventListener('click', () => scrollInstaBy(-1));
     if (instaNextBtn) instaNextBtn.addEventListener('click', () => scrollInstaBy(1));
+
+    instaCarousel.addEventListener('mouseenter', () => { isHovered = true; });
+    instaCarousel.addEventListener('mouseleave', () => {
+      isHovered = false;
+      exactScroll = instaCarousel.scrollLeft;
+    });
+
+    instaCarousel.addEventListener('touchstart', () => { pauseUntil = performance.now() + 3500; }, { passive: true });
+    instaCarousel.addEventListener('wheel', () => {
+      pauseUntil = performance.now() + 2500;
+      exactScroll = instaCarousel.scrollLeft;
+    }, { passive: true });
 
     instaCarousel.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
@@ -751,12 +769,15 @@
         instaDragged = true;
       }
       instaCarousel.scrollLeft = startScrollLeft - walk;
+      exactScroll = instaCarousel.scrollLeft;
     });
 
     const stopDragging = () => {
       if (!isDown) return;
       isDown = false;
       instaCarousel.classList.remove('is-dragging');
+      pauseUntil = performance.now() + 2200;
+      exactScroll = instaCarousel.scrollLeft;
       setTimeout(() => {
         instaDragged = false;
       }, 60);
@@ -767,6 +788,42 @@
     instaCarousel.addEventListener('scroll', updateInstaArrows, { passive: true });
     window.addEventListener('resize', updateInstaArrows);
     updateInstaArrows();
+
+    if ('IntersectionObserver' in window) {
+      const instaObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isVisible = entry.isIntersecting;
+        });
+      }, { threshold: 0.15 });
+      instaObs.observe(instaCarousel);
+    }
+
+    const tickInsta = (now) => {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(64, now - lastTime) / 1000;
+      lastTime = now;
+
+      const modalOpen = modalBackdrop && modalBackdrop.classList.contains('is-open');
+      if (isVisible && !isHovered && !isDown && !modalOpen && !document.hidden && now > pauseUntil) {
+        const maxScroll = Math.max(0, instaCarousel.scrollWidth - instaCarousel.clientWidth);
+        if (maxScroll > 10) {
+          exactScroll += 18 * dt;
+          if (exactScroll >= maxScroll) {
+            exactScroll = 0;
+            pauseUntil = now + 1800;
+            instaCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            instaCarousel.scrollLeft = exactScroll;
+          }
+        }
+      } else {
+        exactScroll = instaCarousel.scrollLeft;
+      }
+
+      requestAnimationFrame(tickInsta);
+    };
+
+    requestAnimationFrame(tickInsta);
   }
 
   document.querySelectorAll('.insta-item').forEach((item) => {
