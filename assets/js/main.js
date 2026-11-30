@@ -194,7 +194,8 @@
 
   function renderProjectCard(project) {
     const ytId = extractYouTubeId(project.youtubeId);
-    const ytThumb = ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : '';
+    const ytThumb = ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg` : '';
+    const ytFallbackThumb = ytId ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : '';
     const thumbSrc = project.imageSrc || project.posterSrc || ytThumb || 'assets/img/real-youtube-longform.jpg';
     const isVertical = project.aspectRatio === '9-16';
 
@@ -236,19 +237,33 @@
         </button>
       `;
     } else {
+      const onErrorAttr = ytFallbackThumb
+        ? ` onerror="if(this.src!=='${escapeHtml(ytFallbackThumb)}'){this.src='${escapeHtml(ytFallbackThumb)}';}"`
+        : '';
       mediaHtml = `
         <button
           type="button"
           class="project-media ${isVertical ? 'project-media--vertical' : 'project-media--horizontal'}"
           data-open-project="${escapeHtml(project.id)}"
-          aria-label="Otwórz szczegóły projektu: ${escapeHtml(project.title)}"
+          aria-label="Odtwórz wideo YouTube i zobacz szczegóły projektu: ${escapeHtml(project.title)}"
         >
           <img
             class="project-thumb-img"
             src="${escapeHtml(thumbSrc)}"
             alt="${escapeHtml(project.title)}"
-            loading="lazy"
+            loading="lazy"${onErrorAttr}
           />
+          <div class="project-media-badge" aria-hidden="true">
+            <span class="media-badge-dot media-badge-dot--yt"></span>
+            <span>YouTube 16:9</span>
+          </div>
+          <div class="project-media-overlay" aria-hidden="true">
+            <span class="project-play-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+            </span>
+          </div>
         </button>
       `;
     }
@@ -298,23 +313,223 @@
 
     const sections = [];
     if (verticalProjects.length > 0) {
-      sections.push(`
-        <div class="projects-row projects-row--vertical" data-count="${verticalProjects.length}">
-          ${verticalProjects.map(renderProjectCard).join('')}
-        </div>
-      `);
+      const isVertCarousel = verticalProjects.length > 4;
+      if (isVertCarousel) {
+        sections.push(`
+          <div class="yt-carousel-wrap" id="vertCarouselWrap">
+            <button type="button" class="insta-nav-btn insta-nav-btn--prev yt-nav-btn" id="vertPrevBtn" aria-label="Poprzednie rolki">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="projects-row projects-row--vertical is-carousel" id="vertCarousel" data-count="${verticalProjects.length}">
+              ${verticalProjects.map(renderProjectCard).join('')}
+            </div>
+            <button type="button" class="insta-nav-btn insta-nav-btn--next yt-nav-btn" id="vertNextBtn" aria-label="Kolejne rolki">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        `);
+      } else {
+        sections.push(`
+          <div class="projects-row projects-row--vertical" data-count="${verticalProjects.length}">
+            ${verticalProjects.map(renderProjectCard).join('')}
+          </div>
+        `);
+      }
     }
     if (horizontalProjects.length > 0) {
-      sections.push(`
-        <div class="projects-row projects-row--horizontal" data-count="${horizontalProjects.length}">
-          ${horizontalProjects.map(renderProjectCard).join('')}
-        </div>
-      `);
+      const isCarousel = horizontalProjects.length > 2;
+      if (isCarousel) {
+        sections.push(`
+          <div class="yt-carousel-wrap" id="ytCarouselWrap">
+            <button type="button" class="insta-nav-btn insta-nav-btn--prev yt-nav-btn" id="ytPrevBtn" aria-label="Poprzednie filmy YouTube">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="projects-row projects-row--horizontal is-carousel" id="ytCarousel" data-count="${horizontalProjects.length}">
+              ${horizontalProjects.map(renderProjectCard).join('')}
+            </div>
+            <button type="button" class="insta-nav-btn insta-nav-btn--next yt-nav-btn" id="ytNextBtn" aria-label="Kolejne filmy YouTube">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        `);
+      } else {
+        sections.push(`
+          <div class="projects-row projects-row--horizontal" data-count="${horizontalProjects.length}">
+            ${horizontalProjects.map(renderProjectCard).join('')}
+          </div>
+        `);
+      }
     }
 
     projectsGrid.innerHTML = sections.join('');
 
     initVideoObserver();
+    cleanupRowCarousels();
+    initAutoCarousel({
+      trackId: 'vertCarousel',
+      prevId: 'vertPrevBtn',
+      nextId: 'vertNextBtn',
+      cardSelector: '.project-card--vertical',
+      gap: 18,
+      speed: 20
+    });
+    initAutoCarousel({
+      trackId: 'ytCarousel',
+      prevId: 'ytPrevBtn',
+      nextId: 'ytNextBtn',
+      cardSelector: '.project-card--horizontal',
+      gap: 22,
+      speed: 24
+    });
+  }
+
+  const activeCarouselCleanups = [];
+
+  function cleanupRowCarousels() {
+    while (activeCarouselCleanups.length) {
+      const fn = activeCarouselCleanups.pop();
+      try { fn(); } catch (_) {}
+    }
+  }
+
+  function initAutoCarousel({ trackId, prevId, nextId, cardSelector, gap, speed }) {
+    const track = document.getElementById(trackId);
+    const prevBtn = document.getElementById(prevId);
+    const nextBtn = document.getElementById(nextId);
+    if (!track) return;
+
+    let rafId = null;
+    let observer = null;
+    let isHovered = false;
+    let isDragging = false;
+    let isVisible = true;
+    let wasDragged = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let lastTime = 0;
+    let pauseUntil = 0;
+    let exactScroll = track.scrollLeft;
+
+    const updateArrows = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (prevBtn) prevBtn.hidden = track.scrollLeft <= 6;
+      if (nextBtn) nextBtn.hidden = track.scrollLeft >= maxScroll - 6;
+    };
+
+    const scrollByCard = (dir) => {
+      const card = track.querySelector(cardSelector);
+      const step = card ? (card.getBoundingClientRect().width + gap) : 420;
+      pauseUntil = performance.now() + 2600;
+      track.scrollBy({ left: dir * step, behavior: 'smooth' });
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => scrollByCard(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => scrollByCard(1));
+
+    track.addEventListener('mouseenter', () => { isHovered = true; });
+    track.addEventListener('mouseleave', () => {
+      isHovered = false;
+      exactScroll = track.scrollLeft;
+    });
+
+    track.addEventListener('touchstart', () => { pauseUntil = performance.now() + 3500; }, { passive: true });
+    track.addEventListener('wheel', () => {
+      pauseUntil = performance.now() + 2500;
+      exactScroll = track.scrollLeft;
+    }, { passive: true });
+
+    track.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      wasDragged = false;
+      startX = e.pageX - track.offsetLeft;
+      startScrollLeft = track.scrollLeft;
+      track.classList.add('is-dragging');
+    });
+
+    const onMove = (e) => {
+      if (!isDragging) return;
+      const x = e.pageX - track.offsetLeft;
+      const walk = x - startX;
+      if (Math.abs(walk) > 6) wasDragged = true;
+      track.scrollLeft = startScrollLeft - walk;
+      exactScroll = track.scrollLeft;
+    };
+
+    const stopDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      track.classList.remove('is-dragging');
+      pauseUntil = performance.now() + 2200;
+      exactScroll = track.scrollLeft;
+      setTimeout(() => { wasDragged = false; }, 80);
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', stopDrag);
+    track.addEventListener('click', (e) => {
+      if (wasDragged) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    track.addEventListener('scroll', updateArrows, { passive: true });
+    window.addEventListener('resize', updateArrows);
+    updateArrows();
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isVisible = entry.isIntersecting;
+        });
+      }, { threshold: 0.15 });
+      observer.observe(track);
+    }
+
+    const tick = (now) => {
+      if (!document.body.contains(track)) return;
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(64, now - lastTime) / 1000;
+      lastTime = now;
+
+      const modalOpen = modalBackdrop && modalBackdrop.classList.contains('is-open');
+      if (isVisible && !isHovered && !isDragging && !modalOpen && !document.hidden && now > pauseUntil) {
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        if (maxScroll > 10) {
+          exactScroll += speed * dt;
+          if (exactScroll >= maxScroll) {
+            exactScroll = 0;
+            pauseUntil = now + 1800;
+            track.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            track.scrollLeft = exactScroll;
+          }
+        }
+      } else {
+        exactScroll = track.scrollLeft;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    activeCarouselCleanups.push(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', stopDrag);
+      window.removeEventListener('resize', updateArrows);
+    });
   }
 
   let videoObserver = null;

@@ -986,9 +986,93 @@ main[id] {
   grid-template-columns: minmax(0, 760px);
 }
 
+.yt-carousel-wrap {
+  position: relative;
+}
+
+.projects-row--horizontal.is-carousel {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 2px 12px;
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.projects-row--horizontal.is-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.projects-row--horizontal.is-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.projects-row--horizontal.is-carousel .project-card--horizontal {
+  flex: 0 0 calc((100% - 22px) / 2);
+}
+
+.projects-row--horizontal.is-carousel .project-thumb-img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.media-badge-dot--yt {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+@media (max-width: 860px) {
+  .projects-row--horizontal.is-carousel .project-card--horizontal {
+    flex: 0 0 86%;
+  }
+  .yt-nav-btn {
+    display: none !important;
+  }
+}
+
 .projects-row--vertical {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+}
+
+.projects-row--vertical.is-carousel {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 2px 12px;
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.projects-row--vertical.is-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.projects-row--vertical.is-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.projects-row--vertical.is-carousel .project-card--vertical {
+  flex: 0 0 calc((100% - 54px) / 4);
+}
+
+@media (max-width: 1060px) {
+  .projects-row--vertical.is-carousel .project-card--vertical {
+    flex: 0 0 calc((100% - 18px) / 2.2);
+  }
+}
+
+@media (max-width: 640px) {
+  .projects-row--vertical.is-carousel .project-card--vertical {
+    flex: 0 0 76%;
+  }
 }
 
 .projects-row--vertical[data-count="1"] {
@@ -1016,6 +1100,33 @@ main[id] {
 .project-card:hover {
   border-color: var(--border-strong);
   transform: translateY(-3px);
+}
+
+.project-card--vertical .project-body {
+  padding: 14px 16px 16px;
+  gap: 8px;
+}
+
+.project-card--vertical .project-title {
+  font-size: 16.5px;
+  line-height: 1.3;
+}
+
+.project-card--vertical .project-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.project-card--vertical .project-tags {
+  display: none;
+}
+
+.project-card--vertical .project-actions {
+  padding-top: 8px;
 }
 
 .project-media {
